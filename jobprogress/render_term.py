@@ -85,9 +85,12 @@ def render(snapshot):
         mem_used = g.get("mem_used_gb")
         mem_str = f"{mem_used:.0f}/{g['mem_req_gb']:.0f}G" if mem_used is not None \
             else f"{g['mem_req_gb']:.0f}G req"
+        cpus_running = g.get("cpus_running", 0)
+        cpus_pending = g.get("cpus_pending", 0)
+        cpu_str = f"{cpus_running}cpu" + (f"+{cpus_pending}pend" if cpus_pending else "")
         lines.append(
             f"  {g['key']:<28} {GREEN}{g['running']:>3} run{RESET} "
-            f"{YELLOW}{g['pending']:>4} pend{RESET}  {mem_str:<12} [{parts}]"
+            f"{YELLOW}{g['pending']:>4} pend{RESET}  {cpu_str:<14} {mem_str:<12} [{parts}]"
         )
     lines.append("")
 

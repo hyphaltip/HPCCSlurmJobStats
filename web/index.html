@@ -375,9 +375,12 @@
       var memText = (memUsed !== null && memUsed !== undefined)
         ? memUsed.toFixed(0) + "/" + g.mem_req_gb.toFixed(0) + "G"
         : g.mem_req_gb.toFixed(0) + "G req";
+      var cpusRunning = g.cpus_running || 0;
+      var cpusPending = g.cpus_pending || 0;
+      var cpuText = cpusRunning + "cpu" + (cpusPending ? "+" + cpusPending + " pend" : "");
       row.innerHTML =
         '<div><div class="gkey">' + g.key + '</div>' +
-        '<div class="gparts">' + g.partitions.join(", ") + ' &middot; ' + memText + '</div></div>' +
+        '<div class="gparts">' + g.partitions.join(", ") + ' &middot; ' + cpuText + ' &middot; ' + memText + '</div></div>' +
         '<div class="gcounts"><span class="r">' + g.running + ' run</span> &middot; ' +
         '<span class="p">' + g.pending + ' pend</span><span class="chev">&rsaquo;</span></div>';
 

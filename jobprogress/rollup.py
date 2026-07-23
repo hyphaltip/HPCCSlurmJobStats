@@ -27,6 +27,7 @@ def build_groups(jobs):
             "pending": 0,
             "other": 0,
             "cpus_running": 0,
+            "cpus_pending": 0,
             "mem_req_gb": 0.0,
             "mem_used_gb": 0.0,
             "jobs_with_usage": 0,
@@ -46,6 +47,8 @@ def build_groups(jobs):
             g["longest_running_s"] = max(g["longest_running_s"], j.get("elapsed_s", 0))
         elif state == "PENDING":
             g["pending"] += 1
+            g["cpus_pending"] += j["cpus"]
+            g["mem_req_gb"] += j["mem_gb"]
             g["oldest_pending_s"] = max(g["oldest_pending_s"], j.get("pending_s", 0))
         else:
             g["other"] += 1

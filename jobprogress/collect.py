@@ -40,7 +40,9 @@ def _ensure_slurm_on_path():
 def _run_json(cmd):
     _ensure_slurm_on_path()
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        out = subprocess.run(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30
+        )
     except FileNotFoundError as e:
         raise CollectError(f"command not found: {cmd[0]}") from e
     except subprocess.TimeoutExpired as e:
@@ -96,7 +98,9 @@ def get_running_memory_usage(running_job_ids):
         "-o", "JobID,MaxRSS", "--parsable2", "--noheader",
     ]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        out = subprocess.run(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30
+        )
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return {}
     if out.returncode != 0:
@@ -127,7 +131,9 @@ def get_assoc_limits(user):
         "format=Account,Partition,GrpTRES,MaxTRES,GrpCPUs,QOS",
     ]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        out = subprocess.run(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30
+        )
     except FileNotFoundError as e:
         raise CollectError(f"command not found: {cmd[0]}") from e
     except subprocess.TimeoutExpired as e:

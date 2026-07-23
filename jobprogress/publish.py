@@ -152,9 +152,10 @@ def build_snapshot(user, cluster, raw_jobs, assoc_rows, sinfo_rows, now=None,
             ) if any(j["mem_used_gb"] is not None for j in running) else None,
         },
         "groups": [
-            {k: v for k, v in g.items() if k != "jobs"} | {
-                "jobs": g["jobs"] if len(g["jobs"]) <= 25 else g["jobs"][:25]
-            }
+            dict(
+                {k: v for k, v in g.items() if k != "jobs"},
+                jobs=g["jobs"] if len(g["jobs"]) <= 25 else g["jobs"][:25],
+            )
             for g in groups
         ],
         "pending_reasons": pending_reasons,
