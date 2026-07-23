@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""jobsnap - compact SLURM job/quota snapshot for $USER on a SLURM cluster.
+
+Phase 0: collector + terminal renderer. Run with no args to print a summary
+in place of `sq`. See docs/PLAN.md for the full design.
+"""
+import argparse
+import getpass
+import os
+import socket
+import sys
+
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(_THIS_DIR))
+
+from jobprogress import collect, publish, render_term  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("-u", "--user", default=getpass.getuser())
+    ap.add_argument("--json", action="store_true",
+                     help="print the full data.json snapshot instead of the terminal summary")
+    ap.add_argument("--no-color", action="store_true")
+    ap.add_argument("--publish", action="store_true",
+                     help="write data.json + app shell to --publish-dir")
+    ap.add_argument("--publish-dir",
+                     default=os.path.expanduser("~/.html/private/JobStatus"),
+                     help="directory to publish into (default: ~/.html/private/JobStatus)")
+    ap.add_argument("--quiet", action="store_true",
+                     help="suppress terminal summary (useful with --publish from cron)")
+    ap.add_argument("--no-mem-usage", action="store_true",
+                     help="skip the sstat call for actual memory usage (faster, requested-only)")
+    args = ap.parse_args()
+
+    try:
+        raw_jobs = collect.get_squeue(args.user)
+        assoc_rows = collect.get_assoc_limits(args.user)
+        sinfo_rows = collect.get_sinfo()
+        mem_used_by_id = {}
+        if not args.no_mem_usage:
+            running_ids = [str(j["job_id"]) for j in raw_jobs if j.get("job_state") == ["RUNNING"]]
+            mem_used_by_id = collect.get_running_memory_usage(running_ids)
+    except collect.CollectError as e:
+        print(f"jobsnap: {e}", file=sys.stderr)
+        return 1
+
+    cluster = socket.gethostname().split(".")[0]
+    snapshot = publish.build_snapshot(args.user, cluster, raw_jobs, assoc_rows, sinfo_rows,
+                                       mem_used_by_id=mem_used_by_id)
+
+    if args.publish:
+        publish_dir = os.path.expanduser(args.publish_dir)
+        publish.publish_site(snapshot, publish_dir)
+        if not args.quiet:
+            print(f"jobsnap: published to {publish_dir}", file=sys.stderr)
+
+    if args.json:
+        import json
+        print(json.dumps(snapshot, indent=1))
+        return 0
+
+    if args.quiet:
+        return 0
+
+    out = render_term.render(snapshot)
+    if args.no_color or not sys.stdout.isatty():
+        import re
+        out = re.sub(r"\033\[[0-9;]*m", "", out)
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

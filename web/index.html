@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>jobs</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1115">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #14161a; --dim: #5c6270;
+    --border: #e2e4ea;
+    --green: #1a8f5c; --green-bg: #e5f6ee;
+    --amber: #a86400; --amber-bg: #fdf1de;
+    --red: #c8302a; --red-bg: #fbe6e4;
+    --bar-track: #eceef2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --card: #171a21; --text: #eceef2; --dim: #9199ab;
+      --border: #262b36;
+      --green: #3ddc97; --green-bg: #113327;
+      --amber: #e0a63a; --amber-bg: #362a10;
+      --red: #ef6b64; --red-bg: #3a1614;
+      --bar-track: #232733;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --card: #171a21; --text: #eceef2; --dim: #9199ab;
+    --border: #262b36;
+    --green: #3ddc97; --green-bg: #113327;
+    --amber: #e0a63a; --amber-bg: #362a10;
+    --red: #ef6b64; --red-bg: #3a1614;
+    --bar-track: #232733;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f6f8; --card: #ffffff; --text: #14161a; --dim: #5c6270;
+    --border: #e2e4ea;
+    --green: #1a8f5c; --green-bg: #e5f6ee;
+    --amber: #a86400; --amber-bg: #fdf1de;
+    --red: #c8302a; --red-bg: #fbe6e4;
+    --bar-track: #eceef2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    padding-bottom: 2rem;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 12px; }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 14px 12px 10px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  #age { font-size: 13px; color: var(--dim); }
+  #age.stale-warn { color: var(--amber); }
+  #age.stale-bad { color: var(--red); font-weight: 600; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin: 12px 0;
+  }
+  .card h2 {
+    font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--dim); margin: 0 0 10px;
+  }
+
+  .meter-row { margin-bottom: 12px; }
+  .meter-row:last-child { margin-bottom: 0; }
+  .meter-label {
+    display: flex; justify-content: space-between; font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+  .meter-label .name { font-weight: 600; }
+  .meter-label .val { color: var(--dim); }
+  .meter-track {
+    height: 10px; border-radius: 6px; background: var(--bar-track);
+    overflow: hidden; position: relative;
+  }
+  .meter-fill { height: 100%; border-radius: 6px; }
+  .fill-ok { background: var(--green); }
+  .fill-warn { background: var(--amber); }
+  .fill-bad { background: var(--red); }
+  .blocked-note { font-size: 12.5px; color: var(--red); margin-top: 4px; }
+  .pool-note { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { text-align: center; padding: 8px 4px; }
+  .tile .num { font-size: 26px; font-weight: 700; display: block; }
+  .tile .lbl { font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+  .tile.running .num { color: var(--green); }
+  .tile.pending .num { color: var(--amber); }
+
+  .part-row {
+    display: flex; align-items: center; gap: 8px; font-size: 13.5px;
+    padding: 6px 0;
+  }
+  .part-row .pname { width: 84px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .part-bar { flex: 1; height: 16px; border-radius: 5px; background: var(--bar-track); overflow: hidden; display: flex; }
+  .part-bar .run { background: var(--green); height: 100%; }
+  .part-bar .pend { background: var(--amber); height: 100%; }
+  .part-row .pcount { flex: none; width: 76px; text-align: right; color: var(--dim); font-size: 12.5px; }
+
+  .mem-row { margin-bottom: 12px; }
+  .mem-row:last-child { margin-bottom: 0; }
+  .mem-label {
+    display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px;
+  }
+  .mem-label .name { font-weight: 600; }
+  .mem-label .val { color: var(--dim); }
+  .mem-track {
+    height: 10px; border-radius: 6px; background: var(--bar-track); overflow: hidden; position: relative;
+  }
+  .mem-fill { height: 100%; border-radius: 6px; background: var(--dim); opacity: .85; }
+  .mem-fill.fill-ok { background: var(--green); opacity: 1; }
+  .mem-fill.fill-warn { background: var(--amber); opacity: 1; }
+  .mem-fill.fill-bad { background: var(--red); opacity: 1; }
+  .mem-req-mark {
+    position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); opacity: .5;
+  }
+
+  .group-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 2px; border-top: 1px solid var(--border); cursor: pointer;
+    min-height: 44px;
+  }
+  .group-row:first-child { border-top: none; }
+  .group-row .gkey { font-weight: 600; font-size: 13.5px; }
+  .group-row .gparts { font-size: 11.5px; color: var(--dim); }
+  .group-row .gcounts { font-size: 13px; text-align: right; white-space: nowrap; }
+  .gcounts .r { color: var(--green); font-weight: 700; }
+  .gcounts .p { color: var(--amber); font-weight: 400; }
+  .chev { color: var(--dim); margin-left: 6px; }
+  .group-detail { display: none; padding: 0 2px 10px; }
+  .group-detail.open { display: block; }
+  .job-line {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 12px; padding: 3px 0; color: var(--dim);
+    border-bottom: 1px dashed var(--border);
+  }
+  .job-line .jid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .job-line .jname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 8px; }
+  .job-line.running { color: var(--text); font-weight: 700; }
+
+  .wall-row { margin-bottom: 10px; }
+  .wall-row:last-child { margin-bottom: 0; }
+  .wall-label {
+    display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px;
+  }
+  .wall-label .jid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
+  .wall-label .jname { flex: 1; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wall-track { height: 8px; border-radius: 4px; background: var(--bar-track); overflow: hidden; }
+  .wall-fill { height: 100%; border-radius: 4px; }
+
+  .sparkline { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin-top: 8px; }
+  .sparkline .bar { flex: 1; background: var(--dim); opacity: .55; border-radius: 1px; min-height: 2px; }
+
+  button#refresh {
+    display: block; width: 100%; margin-top: 4px; padding: 12px;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button#refresh:active { opacity: .7; }
+
+  .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 8px 0; }
+  #err {
+    display: none; background: var(--red-bg); color: var(--red);
+    border-radius: 10px; padding: 10px 12px; margin: 12px 0; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>jobs · <span id="user">–</span></h1>
+    <span id="age">loading…</span>
+  </header>
+
+  <div id="err"></div>
+
+  <section class="card" id="quota-card">
+    <h2>Quota</h2>
+    <div id="quotas"></div>
+  </section>
+
+  <section class="card" id="totals-card">
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card" id="partition-card">
+    <h2>By partition</h2>
+    <div id="partitions"></div>
+  </section>
+
+  <section class="card" id="memory-card">
+    <h2>Memory by partition</h2>
+    <div id="memory"></div>
+  </section>
+
+  <section class="card" id="groups-card">
+    <h2>Workflows</h2>
+    <div id="groups"></div>
+  </section>
+
+  <section class="card" id="wall-card">
+    <h2>Running &mdash; walltime</h2>
+    <div id="wallbars"></div>
+  </section>
+
+  <section class="card" id="history-card" style="display:none">
+    <h2>Last 24h</h2>
+    <div id="history"></div>
+  </section>
+
+  <button id="refresh">Refresh</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function fmtAge(sec) {
+    if (sec < 60) return "just now";
+    if (sec < 3600) return Math.floor(sec / 60) + " min ago";
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h + "h " + m + "m ago";
+  }
+
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var d = Math.floor(sec / 86400); sec -= d * 86400;
+    var h = Math.floor(sec / 3600); sec -= h * 3600;
+    var m = Math.floor(sec / 60);
+    if (d) return d + "d" + h + "h";
+    if (h) return h + "h" + m + "m";
+    return m + "m";
+  }
+
+  function pctClass(pct) {
+    if (pct === null || pct === undefined) return "fill-ok";
+    if (pct >= 95) return "fill-bad";
+    if (pct >= 80) return "fill-warn";
+    return "fill-ok";
+  }
+
+  function el(tag, cls, html) {
+    var e = document.createElement("div");
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    if (tag) {} // tag unused, kept for readability at call sites
+    return e;
+  }
+
+  function renderQuotas(container, quotas) {
+    container.innerHTML = "";
+    var shown = quotas.filter(function (q) { return q.cpu_limit; });
+    if (!shown.length) {
+      container.appendChild(el(null, "empty", "No CPU limits reported."));
+      return;
+    }
+    shown.forEach(function (q) {
+      var label = q.account + (q.partition ? "/" + q.partition : "");
+      var row = el(null, "meter-row");
+      var pct = q.cpu_pct === null ? 0 : q.cpu_pct;
+      row.innerHTML =
+        '<div class="meter-label"><span class="name">' + label + '</span>' +
+        '<span class="val">' + q.cpu_used + ' / ' + q.cpu_limit + ' cpus &middot; ' + pct.toFixed(0) + '%</span></div>' +
+        '<div class="meter-track"><div class="meter-fill ' + pctClass(pct) +
+        '" style="width:' + Math.min(pct, 100) + '%"></div></div>';
+      if (q.blocked_jobs) {
+        row.appendChild(el(null, "blocked-note", q.blocked_jobs + " job" + (q.blocked_jobs === 1 ? "" : "s") + " blocked by this limit"));
+      }
+      if (q.shared_pool && q.shared_pool.length > 1) {
+        var siblings = q.shared_pool.filter(function (p) { return p !== q.partition; });
+        row.appendChild(el(null, "pool-note", "shared pool with " + siblings.join(", ")));
+      }
+      container.appendChild(row);
+    });
+  }
+
+  function renderTiles(container, totals) {
+    container.innerHTML =
+      '<div class="tile running"><span class="num">' + totals.running + '</span><span class="lbl">running</span></div>' +
+      '<div class="tile pending"><span class="num">' + totals.pending + '</span><span class="lbl">pending</span></div>' +
+      '<div class="tile"><span class="num">' + totals.cpus_running + '</span><span class="lbl">cpus</span></div>';
+  }
+
+  function renderPartitions(container, groups) {
+    container.innerHTML = "";
+    var byPart = {};
+    groups.forEach(function (g) {
+      g.partitions.forEach(function (p) {
+        byPart[p] = byPart[p] || { running: 0, pending: 0 };
+      });
+    });
+    groups.forEach(function (g) {
+      var parts = g.partitions;
+      var per = parts.length || 1;
+      parts.forEach(function (p) {
+        byPart[p].running += g.running / per;
+        byPart[p].pending += g.pending / per;
+      });
+    });
+    var names = Object.keys(byPart).sort(function (a, b) {
+      return (byPart[b].running + byPart[b].pending) - (byPart[a].running + byPart[a].pending);
+    });
+    if (!names.length) {
+      container.appendChild(el(null, "empty", "No jobs in queue."));
+      return;
+    }
+    var max = Math.max.apply(null, names.map(function (n) { return byPart[n].running + byPart[n].pending; })) || 1;
+    names.forEach(function (name) {
+      var r = Math.round(byPart[name].running), p = Math.round(byPart[name].pending);
+      var total = r + p;
+      var rowEl = el(null, "part-row");
+      var runW = (r / max) * 100, pendW = (p / max) * 100;
+      rowEl.innerHTML =
+        '<span class="pname">' + name + '</span>' +
+        '<span class="part-bar"><span class="run" style="width:' + runW + '%"></span>' +
+        '<span class="pend" style="width:' + pendW + '%"></span></span>' +
+        '<span class="pcount">' + r + ' / ' + p + '</span>';
+      container.appendChild(rowEl);
+    });
+  }
+
+  function renderMemory(container, memByPartition) {
+    container.innerHTML = "";
+    var rows = memByPartition || [];
+    if (!rows.length) {
+      container.appendChild(el(null, "empty", "No running jobs."));
+      return;
+    }
+    var maxGb = Math.max.apply(null, rows.map(function (r) {
+      return Math.max(r.mem_req_gb || 0, r.mem_used_gb || 0);
+    })) || 1;
+    rows.forEach(function (r) {
+      var req = r.mem_req_gb || 0;
+      var used = r.mem_used_gb;
+      var row = el(null, "mem-row");
+      var reqPos = (req / maxGb) * 100;
+      var pctOfReq = (used !== null && used !== undefined && req) ? (100 * used / req) : null;
+      var fillGb = used !== null && used !== undefined ? used : req;
+      var fillW = (fillGb / maxGb) * 100;
+      var fillClass = "mem-fill" + (pctOfReq === null ? "" :
+        pctOfReq >= 95 ? " fill-bad" : pctOfReq >= 80 ? " fill-warn" : " fill-ok");
+      var valText = (used !== null && used !== undefined)
+        ? used.toFixed(0) + " / " + req.toFixed(0) + " GB used/req"
+        : req.toFixed(0) + " GB req";
+      row.innerHTML =
+        '<div class="mem-label"><span class="name">' + r.partition + '</span>' +
+        '<span class="val">' + valText + '</span></div>' +
+        '<div class="mem-track"><div class="' + fillClass + '" style="width:' + fillW + '%"></div>' +
+        (used !== null && used !== undefined
+          ? '<div class="mem-req-mark" style="left:' + reqPos + '%"></div>' : '') +
+        '</div>';
+      container.appendChild(row);
+    });
+  }
+
+  function renderGroups(container, groups) {
+    container.innerHTML = "";
+    if (!groups.length) {
+      container.appendChild(el(null, "empty", "Queue is empty."));
+      return;
+    }
+    groups.forEach(function (g, idx) {
+      var row = el(null, "group-row");
+      var memUsed = g.mem_used_gb;
+      var memText = (memUsed !== null && memUsed !== undefined)
+        ? memUsed.toFixed(0) + "/" + g.mem_req_gb.toFixed(0) + "G"
+        : g.mem_req_gb.toFixed(0) + "G req";
+      row.innerHTML =
+        '<div><div class="gkey">' + g.key + '</div>' +
+        '<div class="gparts">' + g.partitions.join(", ") + ' &middot; ' + memText + '</div></div>' +
+        '<div class="gcounts"><span class="r">' + g.running + ' run</span> &middot; ' +
+        '<span class="p">' + g.pending + ' pend</span><span class="chev">&rsaquo;</span></div>';
+
+      var detail = el(null, "group-detail");
+      var jobs = g.jobs || [];
+      jobs.slice(0, 25).forEach(function (j) {
+        var line = el(null, "job-line" + (j.state === "RUNNING" ? " running" : ""));
+        var extra = j.state === "RUNNING" ? fmtDur(j.elapsed_s) + " elapsed"
+                  : j.state === "PENDING" ? "waiting " + fmtDur(j.pending_s)
+                  : j.state;
+        var jmem = (j.mem_used_gb !== null && j.mem_used_gb !== undefined)
+          ? j.mem_used_gb.toFixed(0) + "/" + j.mem_gb.toFixed(0) + "G"
+          : j.mem_gb.toFixed(0) + "G req";
+        line.innerHTML =
+          '<span class="jid">' + j.id + '</span>' +
+          '<span class="jname">' + j.name + '</span>' +
+          '<span>' + extra + ' &middot; ' + jmem + '</span>';
+        detail.appendChild(line);
+      });
+      if (g.jobs && g.jobs.length > 25) {
+        detail.appendChild(el(null, "empty", "+" + (g.jobs.length - 25) + " more"));
+      }
+
+      row.addEventListener("click", function () {
+        detail.classList.toggle("open");
+      });
+      container.appendChild(row);
+      container.appendChild(detail);
+    });
+  }
+
+  function renderWallBars(container, runningJobs) {
+    container.innerHTML = "";
+    var withLimit = runningJobs.filter(function (j) { return j.pct_walltime !== null && j.pct_walltime !== undefined; });
+    var shown = withLimit.slice(0, 12);
+    if (!shown.length) {
+      container.appendChild(el(null, "empty", "No running jobs with a walltime limit."));
+      return;
+    }
+    shown.forEach(function (j) {
+      var pct = j.pct_walltime;
+      var row = el(null, "wall-row");
+      var jmem = (j.mem_used_gb !== null && j.mem_used_gb !== undefined)
+        ? j.mem_used_gb.toFixed(0) + " / " + j.mem_gb.toFixed(0) + " GB used/req"
+        : j.mem_gb.toFixed(0) + " GB req";
+      row.innerHTML =
+        '<div class="wall-label"><span class="jid">' + j.id + '</span>' +
+        '<span class="jname">' + j.name + '</span>' +
+        '<span>' + pct.toFixed(0) + '%' + (pct >= 80 ? ' ⚠' : '') + '</span></div>' +
+        '<div class="wall-track"><div class="wall-fill ' + pctClass(pct) +
+        '" style="width:' + Math.min(pct, 100) + '%"></div></div>' +
+        '<div class="pool-note">' + jmem + '</div>';
+      container.appendChild(row);
+    });
+  }
+
+  function applyAge(generatedEpoch) {
+    var now = Math.floor(Date.now() / 1000);
+    var age = now - generatedEpoch;
+    var ageEl = document.getElementById("age");
+    ageEl.textContent = "updated " + fmtAge(age);
+    ageEl.className = age > 3600 ? "stale-bad" : age > 900 ? "stale-warn" : "";
+  }
+
+  function render(data) {
+    document.getElementById("user").textContent = data.user + "@" + data.cluster;
+    applyAge(data.generated_epoch);
+    renderQuotas(document.getElementById("quotas"), data.quotas || []);
+    renderTiles(document.getElementById("tiles"), data.totals || {});
+    renderPartitions(document.getElementById("partitions"), data.groups || []);
+    renderMemory(document.getElementById("memory"), data.memory_by_partition || []);
+    renderGroups(document.getElementById("groups"), data.groups || []);
+    renderWallBars(document.getElementById("wallbars"), data.running_jobs || []);
+  }
+
+  function showError(msg) {
+    var e = document.getElementById("err");
+    e.textContent = msg;
+    e.style.display = "block";
+  }
+
+  function load() {
+    var errBox = document.getElementById("err");
+    errBox.style.display = "none";
+    fetch("data.json?_=" + Date.now())
+      .then(function (r) {
+        if (!r.ok) throw new Error("data.json: HTTP " + r.status);
+        return r.json();
+      })
+      .then(render)
+      .catch(function (e) { showError("Could not load data.json (" + e.message + ")"); });
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>

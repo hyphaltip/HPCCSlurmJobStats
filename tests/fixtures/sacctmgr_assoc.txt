@@ -1,0 +1,10 @@
+exfab|exfab|cpu=32,mem=256G||32|normal
+preempt|preempt|cpu=384,mem=1T||384|normal
+preempt|preempt_gpu|cpu=48,gres/gpu=1,mem=512G||48|gpu
+stajichlab||cpu=384,mem=1T||384|normal
+stajichlab|gpu|cpu=48,gres/gpu=4,mem=512G|cpu=16,mem=256G|48|gpu
+stajichlab|highclock|cpu=32,mem=256G||32|normal
+stajichlab|highmem|cpu=32,mem=2T||32|highmem
+stajichlab|short|cpu=384,mem=1T||384|short
+stajichlab|short_gpu|cpu=48,gres/gpu=4,mem=512G|cpu=16,mem=256G|48|short_gpu
+stajichlab|stajichlab||||normal
