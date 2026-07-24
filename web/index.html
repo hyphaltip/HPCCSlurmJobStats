@@ -168,6 +168,11 @@
   }
   button#refresh:active { opacity: .7; }
 
+  .pbadge {
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
+    font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap;
+  }
+
   .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 8px 0; }
   #err {
     display: none; background: var(--red-bg); color: var(--red);
@@ -249,6 +254,24 @@
     return "fill-ok";
   }
 
+  var partitionColors = {};
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function pbadge(name) {
+    var c = partitionColors[name];
+    var style = c ? "background:" + c.bg + ";color:" + c.fg + ";" : "";
+    return '<span class="pbadge" style="' + style + '">' + escapeHtml(name) + '</span>';
+  }
+
+  function pbadgeList(names) {
+    return names.map(pbadge).join(" ");
+  }
+
   function el(tag, cls, html) {
     var e = document.createElement("div");
     if (cls) e.className = cls;
@@ -264,8 +287,16 @@
       container.appendChild(el(null, "empty", "No CPU limits reported."));
       return;
     }
+    var acctWidth = Math.max.apply(null, shown.map(function (q) { return ("account=" + q.account).length; }));
+    var partWidth = Math.max.apply(null, shown.map(function (q) { return (q.partition || "").length; }).concat([0]));
     shown.forEach(function (q) {
-      var label = q.account + (q.partition ? "/" + q.partition : "");
+      var acctText = "account=" + q.account;
+      var acctSpan = '<span class="acct" style="display:inline-block;min-width:' + acctWidth + 'ch">' +
+        escapeHtml(acctText) + '</span>';
+      var partSpan = q.partition
+        ? '<span style="display:inline-block;min-width:' + partWidth + 'ch">' + pbadge(q.partition) + '</span>'
+        : '';
+      var label = acctSpan + " " + partSpan;
       var row = el(null, "meter-row");
       var pct = q.cpu_pct === null ? 0 : q.cpu_pct;
       row.innerHTML =
@@ -278,7 +309,7 @@
       }
       if (q.shared_pool && q.shared_pool.length > 1) {
         var siblings = q.shared_pool.filter(function (p) { return p !== q.partition; });
-        row.appendChild(el(null, "pool-note", "shared pool with " + siblings.join(", ")));
+        row.appendChild(el(null, "pool-note", "shared pool with " + pbadgeList(siblings)));
       }
       container.appendChild(row);
     });
@@ -321,7 +352,7 @@
       var rowEl = el(null, "part-row");
       var runW = (r / max) * 100, pendW = (p / max) * 100;
       rowEl.innerHTML =
-        '<span class="pname">' + name + '</span>' +
+        '<span class="pname">' + pbadge(name) + '</span>' +
         '<span class="part-bar"><span class="run" style="width:' + runW + '%"></span>' +
         '<span class="pend" style="width:' + pendW + '%"></span></span>' +
         '<span class="pcount">' + r + ' / ' + p + '</span>';
@@ -353,7 +384,7 @@
         ? used.toFixed(0) + " / " + req.toFixed(0) + " GB used/req"
         : req.toFixed(0) + " GB req";
       row.innerHTML =
-        '<div class="mem-label"><span class="name">' + r.partition + '</span>' +
+        '<div class="mem-label"><span class="name">' + pbadge(r.partition) + '</span>' +
         '<span class="val">' + valText + '</span></div>' +
         '<div class="mem-track"><div class="' + fillClass + '" style="width:' + fillW + '%"></div>' +
         (used !== null && used !== undefined
@@ -380,7 +411,7 @@
       var cpuText = cpusRunning + "cpu" + (cpusPending ? "+" + cpusPending + " pend" : "");
       row.innerHTML =
         '<div><div class="gkey">' + g.key + '</div>' +
-        '<div class="gparts">' + g.partitions.join(", ") + ' &middot; ' + cpuText + ' &middot; ' + memText + '</div></div>' +
+        '<div class="gparts">' + pbadgeList(g.partitions) + ' &middot; ' + cpuText + ' &middot; ' + memText + '</div></div>' +
         '<div class="gcounts"><span class="r">' + g.running + ' run</span> &middot; ' +
         '<span class="p">' + g.pending + ' pend</span><span class="chev">&rsaquo;</span></div>';
 
@@ -392,12 +423,13 @@
                   : j.state === "PENDING" ? "waiting " + fmtDur(j.pending_s)
                   : j.state;
         var jmem = (j.mem_used_gb !== null && j.mem_used_gb !== undefined)
-          ? j.mem_used_gb.toFixed(0) + "/" + j.mem_gb.toFixed(0) + "G"
+          ? j.mem_used_gb.toFixed(0) + "/" + j.mem_gb.toFixed(0) + "G used/req"
           : j.mem_gb.toFixed(0) + "G req";
+        var jcpu = j.cpus + "cpu";
         line.innerHTML =
           '<span class="jid">' + j.id + '</span>' +
           '<span class="jname">' + j.name + '</span>' +
-          '<span>' + extra + ' &middot; ' + jmem + '</span>';
+          '<span>' + pbadge(j.partition) + ' &middot; ' + extra + ' &middot; ' + jcpu + ' &middot; ' + jmem + '</span>';
         detail.appendChild(line);
       });
       if (g.jobs && g.jobs.length > 25) {
@@ -432,7 +464,7 @@
         '<span>' + pct.toFixed(0) + '%' + (pct >= 80 ? ' ⚠' : '') + '</span></div>' +
         '<div class="wall-track"><div class="wall-fill ' + pctClass(pct) +
         '" style="width:' + Math.min(pct, 100) + '%"></div></div>' +
-        '<div class="pool-note">' + jmem + '</div>';
+        '<div class="pool-note">' + pbadge(j.partition) + ' &middot; ' + j.cpus + ' cpu &middot; ' + jmem + '</div>';
       container.appendChild(row);
     });
   }
@@ -446,6 +478,7 @@
   }
 
   function render(data) {
+    partitionColors = data.partition_colors || {};
     document.getElementById("user").textContent = data.user + "@" + data.cluster;
     applyAge(data.generated_epoch);
     renderQuotas(document.getElementById("quotas"), data.quotas || []);

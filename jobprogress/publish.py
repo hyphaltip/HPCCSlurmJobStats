@@ -6,6 +6,7 @@ import os
 import shutil
 import time
 
+from . import palette as palette_mod
 from . import quotas as quotas_mod
 from . import rollup as rollup_mod
 
@@ -134,6 +135,9 @@ def build_snapshot(user, cluster, raw_jobs, assoc_rows, sinfo_rows, now=None,
     memory_by_partition = sorted(mem_by_partition.values(),
                                   key=lambda e: e["mem_req_gb"], reverse=True)
 
+    partition_names = {p["name"] for p in part_capacity} | {j["partition"] for j in jobs if j["partition"]}
+    partition_colors = palette_mod.assign_partition_colors(partition_names)
+
     snapshot = {
         "schema": SCHEMA_VERSION,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(now)),
@@ -162,6 +166,7 @@ def build_snapshot(user, cluster, raw_jobs, assoc_rows, sinfo_rows, now=None,
         "running_jobs": sorted(running, key=lambda j: j.get("pct_walltime") or 0, reverse=True),
         "partition_capacity": part_capacity,
         "memory_by_partition": memory_by_partition,
+        "partition_colors": partition_colors,
     }
     return snapshot
 
